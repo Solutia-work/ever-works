@@ -1,3 +1,4 @@
+import { WEB_TEMPLATE_CUSTOMIZATION_PROMPT } from '../customization-prompts/web-template.prompt';
 import {
     checkThemeCss,
     findForbiddenThemeDirective,
@@ -120,6 +121,17 @@ describe('reduced-motion guard for animations', () => {
 
     it('ignores an animation mentioned only inside a comment', () => {
         expect(checkThemeCss('/* animation: spin 1s is an old idea */ .a { color: red; }')).toEqual([]);
+    });
+});
+
+describe('web-template prompt motion example', () => {
+    it('the motion example in the prompt passes the theme.css rules', () => {
+        const prompt = WEB_TEMPLATE_CUSTOMIZATION_PROMPT;
+        const start = prompt.indexOf('@keyframes ew-fade-up');
+        const end = prompt.indexOf('\n\nMotion rules:');
+        expect(start).toBeGreaterThan(-1);
+        expect(end).toBeGreaterThan(start);
+        expect(checkThemeCss(prompt.slice(start, end))).toEqual([]);
     });
 });
 
