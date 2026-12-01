@@ -30,6 +30,34 @@ Do not edit globals.css, *.tsx, *.ts, packages/**, config, or deployment files. 
    - Sections: [data-component="logo-cloud"], [data-component="features"], [data-component="how-it-works"], [data-component="testimonials"], [data-component="pricing"], [data-component="faq"], [data-component="cta"]
    - Cards: [data-component="feature-card"] ([data-part="icon"], [data-part="title"], [data-part="description"]), [data-component="pricing-card"] (the featured plan carries [data-featured]), [data-component="testimonial-card"], [data-component="step"], [data-component="faq-item"]
    - Pages: [data-component="blog-list"], [data-component="blog-post"], [data-component="contact-form"], [data-component="not-found"]
+   - Also present on the template: [data-component="footer-sections"], [data-component="latest-posts"], [data-component="post-card"], [data-component="page"], [data-component="more-in-section"], [data-component="page-list"], [data-component="pages-index"]
+
+# Dark palette and contrast
+
+In light mode, --color-muted-foreground must reach 4.5:1 against --color-muted, because code blocks and inline code use that pair. The template default #6b7280 on #f4f4f5 is 4.40:1 and fails. Use a darker value such as #636b78 (4.89:1). Check every text pair in both themes.
+
+# Motion (optional, only inside the reduced-motion guard)
+
+You may add entrance and hover motion. Every animation must sit inside an @media (prefers-reduced-motion: no-preference) block, so visitors who opted out see no movement. A @keyframes definition may stay outside the block. This pattern is valid (plain CSS, no code fence):
+
+@keyframes ew-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-component="hero"] [data-part="title"] {
+    animation: ew-fade-up 450ms ease-out both;
+  }
+  [data-component="feature-card"] {
+    animation: ew-fade-up 500ms ease-out backwards;
+  }
+  [data-component="feature-card"]:hover {
+    transform: translateY(-6px);
+  }
+}
+
+Motion rules: keep the hero entrance under 600 ms in total; use fill mode backwards on cards that have a hover transform, because fill mode both keeps the final transform and blocks the hover; animation: none is always allowed.
 
 # Coverage — design the whole site, not just the homepage
 
