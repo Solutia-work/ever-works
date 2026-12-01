@@ -33,6 +33,7 @@ import { Template } from '@src/entities/template.entity';
 import { assertCreatedRepositoryTarget } from '@src/utils/git-repository.utils';
 import { trimEdgeChars } from '@src/utils/text.utils';
 import { getCustomizationPromptForBaseTemplate } from './customization-prompts';
+import { findForbiddenThemeDirective } from './theme-css-rules';
 import { inferFrameworkFromRepository } from './utils/framework-inference';
 
 const GIT_PROVIDER_ID = 'github';
@@ -68,10 +69,8 @@ const PROVISION_STRIP_PATHS: readonly string[] = [
 // fork keeps compiling regardless of which agent provider ran or how it misbehaved.
 const CUSTOMIZATION_ALLOWED_PATHS: readonly string[] = ['apps/web/src/styles/theme.css'];
 
-// Tailwind directives that throw when used in theme.css (it is not the Tailwind
-// entry file). Standard CSS at-rules (@media, @supports, @font-face, @import) are fine.
-const FORBIDDEN_THEME_AT_RULES =
-    /@(?:apply|tailwind|theme|source|reference|plugin|config|utility|custom-variant|variant)\b/i;
+// Tailwind directive checks for theme.css live in ./theme-css-rules (comments are
+// ignored there: Tailwind does not interpret directives inside CSS comments).
 
 export interface CreateAndStartCustomizationInput {
     baseTemplateId: string;
@@ -871,10 +870,10 @@ export class TemplateCustomizationService {
         for (const rel of allowedPaths) {
             if (!rel.endsWith('theme.css')) continue;
             const css = await fs.readFile(path.join(workspaceDir, rel), 'utf8').catch(() => '');
-            const match = FORBIDDEN_THEME_AT_RULES.exec(css);
-            if (match) {
+            const directive = findForbiddenThemeDirective(css);
+            if (directive) {
                 throw new Error(
-                    `${rel} contains a Tailwind directive ("${match[0]}") that would break the build; theme.css must be plain CSS.`,
+                    `${rel} contains a Tailwind directive ("${directive}") that would break the build; theme.css must be plain CSS.`,
                 );
             }
         }
